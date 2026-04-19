@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GlowLab2 - SQL Operations</title>
+</head>
+<body>
+    <h1>SQL Operations</h1>
+    <nav style="background: #eee; padding: 10px; margin-bottom: 20px;">
+    <strong>Menú de Navegación:</strong> | 
+    <a href="index.html">Usuarios</a> | 
+    <a href="doctor.html">Doctores</a> | 
+    <a href="content.html">Contenido</a> | 
+    <a href="interaction.html">Interacciones</a>
+    </nav>
+    <section>
+        <h2>Post Operation</h2>
+        <label>Name:</label><br>
+        <input type="text" id="name"><br><br>
+
+        <label>Email:</label><br>
+        <input type="email" id="email"><br><br>
+
+        <label>Password:</label><br>
+        <input type="password" id="password"><br><br>
+
+        <button id="postBtn">Send</button>
+    </section>
+
+    <hr>
+
+    <section>
+        <h2>Get All Entries</h2>
+        <button id="getAllBtn">Get All</button>
+        <ul id="getAllResult"></ul>
+    </section>
+
+    <script>
+        const postBtn = document.getElementById('postBtn');
+        const getAllBtn = document.getElementById('getAllBtn');
+
+        // FUNCIÓN PARA ENVIAR DATOS A MYSQL
+        postBtn.addEventListener('click', async () => {
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            if (!name || !email || !password) {
+                alert("Por favor, llena todos los campos");
+                return;
+            }
+
+            const userData = { name, email, password };
+
+            try {
+                const response = await fetch('/users', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(userData)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    alert("¡Usuario creado con éxito!");
+                    // Limpia los campos después de crear
+                    document.getElementById('name').value = '';
+                    document.getElementById('email').value = '';
+                    document.getElementById('password').value = '';
+                } else {
+                    alert("Error: " + (result.error || "No se pudo crear"));
+                }
+            } catch (error) {
+                alert("Error de conexión. Revisa que 'node server.js' esté corriendo.");
+            }
+        });
+
+        // FUNCIÓN PARA TRAER DATOS DE MYSQL
+        getAllBtn.addEventListener('click', async () => {
+            try {
+                const response = await fetch('/users');
+                const data = await response.json();
+                const list = document.getElementById('getAllResult');
+                
+                list.innerHTML = ""; // Limpia la lista antes de mostrar
+                data.forEach(user => {
+                    const li = document.createElement('li');
+                    li.textContent = "ID: " + user.id_user + " - Nombre: " + user.name + " (" + user.email + ")";
+                    list.appendChild(li);
+                });
+            } catch (error) {
+                alert("Error al obtener la lista de usuarios.");
+            }
+        });
+    </script>
+</body>
+</html>
